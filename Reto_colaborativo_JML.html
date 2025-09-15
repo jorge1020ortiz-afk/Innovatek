@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>InnovaTEk | Curvas Paramétricas Aplicadas</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plotly -->
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+  <div class="max-w-6xl mx-auto p-8 space-y-12">
+
+    <!-- Encabezado -->
+    <header class="text-center space-y-2">
+      <h1 class="text-4xl font-extrabold text-blue-700">InnovaTEk</h1>
+      <p class="text-lg text-gray-600">Prototipo de simulación de trayectorias paramétricas</p>
+      <p class="text-sm text-gray-500">Desarrollado por JML</p>
+    </header>
+
+    <!-- Contexto -->
+    <section class="bg-white p-8 rounded-2xl shadow space-y-4">
+      <h2 class="text-2xl font-semibold text-blue-600">Contexto Empresarial</h2>
+      <p>
+        Este prototipo responde a la convocatoria de <b>InnovaTEk</b> para aplicar
+        curvas paramétricas en dos áreas estratégicas:
+      </p>
+      <ul class="list-disc list-inside space-y-2">
+        <li><b>Ingeniería Multimedia:</b> diseño de trayectorias para cámaras virtuales, luces y efectos visuales.</li>
+        <li><b>Ingeniería Industrial:</b> trayectorias seguras y eficientes para AGVs, robots y maquinaria CNC.</li>
+      </ul>
+    </section>
+
+    <!-- Multimedia -->
+    <section class="bg-white p-8 rounded-2xl shadow space-y-4">
+      <h2 class="text-2xl font-semibold text-red-600">Caso Multimedia: Cardioide</h2>
+      <p>
+        La <b>Cardioide</b> se define por la ecuación polar <i>r = a(1 - cos θ)</i>.
+        En el contexto de <b>Ingeniería Multimedia</b>, se utiliza como trazado de referencia
+        para planificar trayectorias de cámara en animación 3D y efectos visuales.
+      </p>
+      <p>
+        Aunque seguir exactamente una cardioide en la práctica es complejo,
+        su valor está en la <b>previsualización</b> de movimientos atractivos y la
+        exploración creativa de formas paramétricas.
+      </p>
+      <div id="cardioide" class="h-96"></div>
+    </section>
+
+    <!-- Industrial -->
+    <section class="bg-white p-8 rounded-2xl shadow space-y-4">
+      <h2 class="text-2xl font-semibold text-blue-600">Caso Industrial: Clotoide</h2>
+      <p>
+        La <b>Clotoide</b>, también llamada espiral de Euler, se utiliza ampliamente en
+        <b>Ingeniería Industrial</b> y en infraestructura de transporte.
+        Su curvatura aumenta de forma progresiva, lo que permite
+        movimientos suaves y seguros.
+      </p>
+      <p>
+        En este prototipo se aplica a la trayectoria de un <b>vehículo AGV</b>
+        en una planta de producción, garantizando estabilidad y reduciendo riesgos.
+      </p>
+      <div id="clotoide" class="h-96"></div>
+    </section>
+
+    <!-- Conclusiones -->
+    <section class="bg-white p-8 rounded-2xl shadow space-y-4">
+      <h2 class="text-2xl font-semibold text-green-600">Conclusiones</h2>
+      <ul class="list-disc list-inside space-y-2">
+        <li>La <b>Cardioide</b> ofrece un trazado creativo para planificar trayectorias en animación y efectos multimedia.</li>
+        <li>La <b>Clotoide</b> es la curva más adecuada en logística e industria por su suavidad y seguridad en movimientos.</li>
+        <li>Ambos casos evidencian cómo la matemática aplicada se convierte en una herramienta estratégica para diferentes áreas de la ingeniería.</li>
+      </ul>
+    </section>
+
+    <!-- Pie -->
+    <footer class="text-center text-gray-500 mt-8">
+      <p>© 2025 InnovaTEk | Prototipo de innovación desarrollado por <b>JML</b></p>
+    </footer>
+  </div>
+
+<script>
+  // --- CARDIOIDE ---
+  function animateCardioide() {
+    let a = 1, steps = 500;
+    let x = [], y = [];
+    for (let i = 0; i < steps; i++) {
+      let t = i * 2 * Math.PI / steps;
+      x.push(a * (1 - Math.cos(t)) * Math.cos(t));
+      y.push(a * (1 - Math.cos(t)) * Math.sin(t));
+    }
+    let traceCurve = { x, y, mode: "lines", line: {color: "red"} };
+    let traceCam = { x:[x[0]], y:[y[0]], mode:"markers",
+                     marker:{color:"red", size:12}, name:"Cámara" };
+    let layout = {
+      margin:{t:40}, xaxis:{scaleanchor:"y"}, yaxis:{},
+      title: "Simulación de trayectoria Cardioide",
+      images: [
+        {
+          source: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/256px-React-icon.svg.png",
+          x: -0.25, y: 0.25, sizex: 0.5, sizey: 0.5,
+          xref: "x", yref: "y", xanchor: "left", yanchor: "top"
+        }
+      ]
+    };
+    Plotly.newPlot("cardioide", [traceCurve, traceCam], layout);
+    let i = 0;
+    setInterval(()=>{
+      i = (i+1) % steps;
+      traceCam.x = [x[i]];
+      traceCam.y = [y[i]];
+      Plotly.react("cardioide", [traceCurve, traceCam], layout);
+    }, 60);
+  }
+
+  // --- CLOTOIDE ---
+  function animateClotoide() {
+    let tmax = 6, steps = 400, x = [], y = [];
+    for (let k=0;k<steps;k++){
+      let ti = k * tmax / steps;
+      let sumx=0, sumy=0, h=0.02;
+      for (let u=0;u<ti;u+=h){
+        sumx += Math.cos(u*u)*h;
+        sumy += Math.sin(u*u)*h;
+      }
+      x.push(sumx); y.push(sumy);
+    }
+    let traceCurve = { x, y, mode:"lines", line:{color:"blue"} };
+    let traceRobot = { x:[x[0]], y:[y[0]], mode:"markers",
+                       marker:{color:"blue", size:14, symbol:"square"}, name:"AGV" };
+    let layout = {
+      margin:{t:40},
+      xaxis:{scaleanchor:"y", showgrid:true, gridcolor:"lightgray"},
+      yaxis:{showgrid:true, gridcolor:"lightgray"},
+      title: "Simulación de trayectoria Clotoide (AGV)"
+    };
+    Plotly.newPlot("clotoide", [traceCurve, traceRobot], layout);
+    let i = 0;
+    setInterval(()=>{
+      i = (i+1) % steps;
+      traceRobot.x = [x[i]];
+      traceRobot.y = [y[i]];
+      Plotly.react("clotoide", [traceCurve, traceRobot], layout);
+    }, 80);
+  }
+
+  // Ejecutar
+  animateCardioide();
+  animateClotoide();
+</script>
+</body>
+</html>
